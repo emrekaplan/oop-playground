@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -36,8 +35,9 @@ public final class CalculatorPanel extends JPanel implements CalculatorView {
     private static final int MIN_FONT_SIZE = 16;
 
     private final JLabel status = new JLabel(" ", SwingConstants.RIGHT);
+    private final JLabel memory = new JLabel(" ");
     private final JTextField display = new JTextField();
-    private final JPanel keys = new JPanel(new GridLayout(5, 4, 8, 8));
+    private final JPanel keys = new JPanel(new GridLayout(6, 4, 8, 8));
     private String shownInput = "0";
 
     public CalculatorPanel() {
@@ -53,6 +53,11 @@ public final class CalculatorPanel extends JPanel implements CalculatorView {
 
     /** Adds the buttons and keyboard shortcuts. Call once, before showing the panel. */
     public void connect(CalculatorPresenter presenter) {
+        addKey("MC", FUNCTION_KEY, presenter::memoryClear);
+        addKey("MR", FUNCTION_KEY, presenter::memoryRecall);
+        addKey("M+", FUNCTION_KEY, presenter::memoryAdd);
+        addKey("M\u2212", FUNCTION_KEY, presenter::memorySubtract);
+
         addKey("C", FUNCTION_KEY, presenter::clear, "ESCAPE", "DELETE", "typed c", "typed C");
         addCharacterKey("(", '(', FUNCTION_KEY, presenter);
         addCharacterKey(")", ')', FUNCTION_KEY, presenter);
@@ -86,6 +91,11 @@ public final class CalculatorPanel extends JPanel implements CalculatorView {
         setStatus(message, ERROR_TEXT);
     }
 
+    @Override
+    public void showMemory(String value) {
+        memory.setText(value.isEmpty() ? " " : "M = " + value);
+    }
+
     /** Shrinks the font for long input. If that is not enough, an ellipsis marks the hidden start. */
     private void fitInput() {
         int width = display.getWidth() > 0 ? display.getWidth() : SCREEN_WIDTH;
@@ -117,6 +127,10 @@ public final class CalculatorPanel extends JPanel implements CalculatorView {
     }
 
     private JPanel createScreen() {
+        memory.setName("memory");
+        memory.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+        memory.setForeground(STATUS_TEXT);
+
         status.setName("status");
         status.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
         status.setForeground(STATUS_TEXT);
@@ -137,11 +151,16 @@ public final class CalculatorPanel extends JPanel implements CalculatorView {
             }
         });
 
+        JPanel labels = new JPanel(new GridLayout(2, 1));
+        labels.setOpaque(false);
+        labels.add(memory);
+        labels.add(status);
+
         JPanel screen = new JPanel(new BorderLayout(0, 4));
         screen.setOpaque(false);
         // A fixed width stops long text from widening the window.
-        screen.setPreferredSize(new Dimension(SCREEN_WIDTH, 72));
-        screen.add(status, BorderLayout.NORTH);
+        screen.setPreferredSize(new Dimension(SCREEN_WIDTH, 92));
+        screen.add(labels, BorderLayout.NORTH);
         screen.add(display, BorderLayout.CENTER);
         return screen;
     }
@@ -162,8 +181,8 @@ public final class CalculatorPanel extends JPanel implements CalculatorView {
         button.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 20));
         button.setForeground(TEXT);
         button.setBackground(color);
-        button.setBorderPainted(false);
-        button.setMargin(new Insets(0, 0, 0, 0));
+        // No border at all: a theme's own border can leave too little room and cut the label to "...".
+        button.setBorder(null);
         button.setFocusable(false);
         button.setPreferredSize(new Dimension(68, 52));
         button.addActionListener(event -> action.run());

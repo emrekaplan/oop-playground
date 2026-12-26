@@ -2,6 +2,7 @@ package calculator.core;
 
 import static calculator.Assert.assertEquals;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public final class CalculatorTest {
@@ -40,6 +41,11 @@ public final class CalculatorTest {
         assertResult("1000", "10 * 100");
         assertResult("0", "0.00 * 5");
         assertResult("2.5", "2.50");
+    }
+
+    public static void formatDropsTrailingZeros() {
+        assertEquals("100", Calculator.format(new BigDecimal("1E+2")));
+        assertEquals("-2.5", Calculator.format(new BigDecimal("-2.50")));
     }
 
     public static void reportsClearErrors() {

@@ -12,7 +12,11 @@ public final class Calculator {
 
     /** Throws CalculatorException when the expression is invalid or cannot be calculated. */
     public String calculate(String expression) {
-        BigDecimal result = parser.parse(expression).evaluate();
-        return result.stripTrailingZeros().toPlainString();
+        return format(parser.parse(expression).evaluate());
+    }
+
+    /** Plain digits without trailing zeros, which can be typed back in as an expression. */
+    public static String format(BigDecimal number) {
+        return number.stripTrailingZeros().toPlainString();
     }
 }

@@ -8,4 +8,7 @@ public interface CalculatorView {
     void showStatus(String status);
 
     void showError(String message);
+
+    /** The stored number, or an empty string when the memory is empty. */
+    void showMemory(String memory);
 }
