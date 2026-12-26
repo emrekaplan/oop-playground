@@ -80,6 +80,90 @@ public final class CalculatorPresenterTest {
         assertEquals("", view.status);
     }
 
+    public void memoryAddStoresTheResult() {
+        type("2+3");
+        presenter.memoryAdd();
+        assertEquals("5", view.input);
+        assertEquals("5", view.memory);
+        presenter.memoryAdd();
+        assertEquals("10", view.memory);
+    }
+
+    public void memorySubtractLowersTheMemory() {
+        type("4");
+        presenter.memorySubtract();
+        assertEquals("-4", view.memory);
+    }
+
+    public void memoryIsUnchangedByErrorsAndEmptyInput() {
+        presenter.memoryAdd();
+        assertEquals("", view.memory);
+        store("5");
+        type("1/0");
+        presenter.memoryAdd();
+        assertEquals("Cannot divide by zero", view.error);
+        assertEquals("5", view.memory);
+    }
+
+    public void memorySurvivesClear() {
+        store("5");
+        presenter.clear();
+        assertEquals("5", view.memory);
+        presenter.memoryRecall();
+        assertEquals("5", view.input);
+    }
+
+    public void memoryRecallReplacesOnlyTheLastNumber() {
+        store("5");
+        type("2*");
+        presenter.memoryRecall();
+        assertEquals("2*5", view.input);
+        presenter.memoryRecall();
+        assertEquals("2*5", view.input);
+        presenter.clear();
+        type("10-31");
+        presenter.memoryRecall();
+        assertEquals("10-5", view.input);
+    }
+
+    public void memoryRecallHandlesNegativeNumbers() {
+        store("0-5");
+        type("2-");
+        presenter.memoryRecall();
+        presenter.memoryRecall();
+        assertEquals("2--5", view.input);
+        presenter.evaluate();
+        assertEquals("7", view.input);
+        presenter.clear();
+        presenter.memoryRecall();
+        presenter.memoryRecall();
+        assertEquals("-5", view.input);
+    }
+
+    public void memoryRecallAfterResultStartsOver() {
+        store("5");
+        type("1+1");
+        presenter.evaluate();
+        presenter.memoryRecall();
+        assertEquals("5", view.input);
+    }
+
+    public void memoryClearEmptiesTheMemory() {
+        store("5");
+        presenter.memoryClear();
+        assertEquals("", view.memory);
+        presenter.memoryRecall();
+        assertEquals("0", view.input);
+    }
+
+    /** Leaves the input empty and only this number in memory. */
+    private void store(String expression) {
+        presenter.clear();
+        type(expression);
+        presenter.memoryAdd();
+        presenter.clear();
+    }
+
     private void type(String keys) {
         for (char key : keys.toCharArray()) {
             presenter.type(key);

@@ -5,6 +5,7 @@ final class FakeView implements CalculatorView {
     String input = "";
     String status = "";
     String error = "";
+    String memory = "";
 
     @Override
     public void showInput(String input) {
@@ -20,5 +21,10 @@ final class FakeView implements CalculatorView {
     @Override
     public void showError(String message) {
         this.error = message;
+    }
+
+    @Override
+    public void showMemory(String memory) {
+        this.memory = memory;
     }
 }

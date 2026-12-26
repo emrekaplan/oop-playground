@@ -6,12 +6,15 @@ import static calculator.Assert.assertTrue;
 import calculator.core.CalculatorTest;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+import javax.swing.UIManager;
+import javax.swing.plaf.BorderUIResource;
 
 /** Uses the real buttons and key bindings. A panel needs no screen, so this also runs headless. */
 public final class CalculatorPanelTest {
@@ -56,6 +59,32 @@ public final class CalculatorPanelTest {
         assertInputFits();
     }
 
+    public void connectWiresTheMemoryButtons() {
+        click("8", "M+", "3", "M\u2212", "C", "MR");
+        assertEquals("5", display());
+        click("MC", "MR");
+        assertEquals("0", display());
+    }
+
+    public void showMemoryShowsOnlyAStoredNumber() {
+        JLabel memory = (JLabel) find(panel, "memory");
+        panel.showMemory("5");
+        assertEquals("M = 5", memory.getText());
+        panel.showMemory("");
+        assertEquals(" ", memory.getText());
+    }
+
+    /** Some themes, such as the one on macOS, give buttons wide borders of their own. */
+    public void buttonLabelsFitWhateverTheThemeBorder() {
+        Object original = UIManager.get("Button.border");
+        UIManager.put("Button.border", new BorderUIResource.EmptyBorderUIResource(0, 20, 0, 20));
+        try {
+            assertLabelsFit(new CalculatorPanelTest().panel);
+        } finally {
+            UIManager.put("Button.border", original);
+        }
+    }
+
     public void showStatusShowsText() {
         panel.showStatus("1+1 =");
         assertEquals("1+1 =", status().getText());
@@ -67,6 +96,19 @@ public final class CalculatorPanelTest {
         panel.showError("Missing )");
         assertEquals("Missing )", status().getText());
         assertTrue(!statusColor.equals(status().getForeground()), "an error must stand out");
+    }
+
+    private static void assertLabelsFit(Container parent) {
+        for (Component child : parent.getComponents()) {
+            if (child instanceof JButton button) {
+                Insets insets = button.getInsets();
+                int room = button.getPreferredSize().width - insets.left - insets.right;
+                int needed = button.getFontMetrics(button.getFont()).stringWidth(button.getText());
+                assertTrue(needed <= room, button.getText() + " needs " + needed + " but has " + room);
+            } else if (child instanceof Container container) {
+                assertLabelsFit(container);
+            }
+        }
     }
 
     private void click(String... names) {

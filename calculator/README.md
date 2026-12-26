@@ -15,6 +15,16 @@ java -cp out calculator.Main
 
 Use the buttons or the keyboard: Enter or `=` calculates, Backspace deletes one character, and Esc, Delete or `c` clears.
 
+The memory keys are buttons only:
+
+| Key | What it does |
+|---|---|
+| `M+`, `M−` | Calculates the input, then adds the result to the memory or subtracts it |
+| `MR` | Inserts the stored number, replacing the number being typed |
+| `MC` | Empties the memory |
+
+The stored number is shown at the top. `C` does not change it, and it is lost when the window closes.
+
 ## Test
 
 ```
@@ -32,6 +42,7 @@ The exit code is 1 if a test fails. On a machine without a screen, only the test
 | `Expression`: `NumberExpression`, `NegateExpression`, `BinaryExpression` | A tree that evaluates itself | Composite, polymorphism |
 | `ExpressionParser` | Turns text into the tree, using the operators it is given | Dependency injection |
 | `Calculator` | Takes text, returns the result | Encapsulation |
+| `Memory` | Holds the number behind the memory keys | Encapsulation |
 | `CalculatorPresenter` | Decides what each key does, without Swing code | Model-View-Presenter |
 | `CalculatorView`, `CalculatorPanel` | The display interface and its Swing version | Dependency inversion |
 | `Main` | Chooses the concrete classes and opens the window | Composition root |
